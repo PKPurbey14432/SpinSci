@@ -34,9 +34,7 @@ def transcribe_audio_cloud(AUDIO_FILE):
         res = response.to_json(indent=4)
         res = json.loads(res)
         transcriptedText  = res['results']['channels'][0]['alternatives'][0]['transcript']
-        # speakerDiarizationText = res['results']['channels'][0]['alternatives'][0]['paragraphs']['transcript']
-        # print(transcriptedText)
-        # print(speakerDiarizationText)
+
         return transcriptedText
     except Exception as e:
         print(f"Exception: {e}")

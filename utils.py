@@ -195,3 +195,60 @@ MISCELLANEOUS REQUEST
 
 Respond in the form of Markdown.
 """
+
+
+prompt = """you are a helpful assistant. Your task is to analyze and extract the information given below from the provided insurance text.
+Extract and structure key information from the provided healthcare insurance document. use the below format for extract the details, Ensure accuracy and completeness in the extracted details. 
+I have added the instruction which starts with ##info. if you dont found the related data then keep null make the response in key and values like a box. do not create any note like those fields are not present or like that.
+
+    Payor : type of insurance company name e.g. [JOHNS HOPKINS Health Plans, Aetna, Humana, BlueCross]
+
+    Member First Name: Name of the Insured person. ##info The name should be in the format of First Name. e.g. John.
+
+    Member Last Name: Name of the Insured person. ##info The name should be in the format of First Name. e.g. Doe.
+
+    Member Date Of Birth: Date of birth of the Insured person. ##info The dob should be in the format of YYYY-MM-DD e.g. 1998-12-31
+
+    Member Id: member id of the insurance persion ##info it will start id  or [d or member id in insurance. e.g [W0747 41732, W2107 84120]
+
+    Policy : policy id or name of the insurance persion
+
+    Plan type : type of insurance plan
+
+    Group No. : Displays the Group number of the Insurance.
+
+    Group Name : Displays the Group name of the Insurance.
+
+    Subscriber Id : ##info The format of the Subscriber Id. of Medicare Insurance must be as per the new MBI standards, 0AA0-AA0-AA00, 11 characters in length, and made up of numbers 1-9 and letters from A to Z except for S, L, O, I, B and Z.The 1st, 4th, 7th, 10th and 11th place should be a number and the rest should be alphabets.There should be a dash present between 4th and 5th place and 7th and 8th place.It accepts both uppercase and lowercase alphabets.e.g. 1EG4-TE7-MK01..
+
+    Effective Date : Displays the Effective date of the Insurance.
+
+    Expiry Date : Displays the Expiry date of the Insurance.
+
+    
+
+    ##do not add any explation or Note there. extract if the given values matched with the provided text otherwise keep null or empty that fields. respond in the form of Markdown.
+ """
+
+
+
+prompt1 = """you are a helpful assistant. Your task is to analyze and extract the information given below from the provided insurance text.
+Extract and structure key information from the provided healthcare insurance document. use the below format for extract the details, Ensure accuracy and completeness in the extracted details. 
+I have added the instruction which starts with ##info
+
+{{
+    "FirstName": "##info The name should be in the format of First Name. e.g. John.",
+    "LastName": "##info The name should be in the format of First Name. e.g. Doe",
+    "DOB": "##Date of birth of the Insured person. ##info The dob should be in the format of YYYY-MM-DD e.g. 1998-12-31",
+    "MemberId": "##Displays the Member Id of the Insurance.",
+    "Policy" : "##policy id or name",
+    "PlanType" : "##type of insurance plan",
+    "GroupNo." : "##Displays the Group number of the Insurance.",
+    "GroupName" : "##Displays the Group name of the Insurance.",
+    "SubscriberId" : "##info The format of the Subscriber Id. of Medicare Insurance must be as per the new MBI standards, 0AA0-AA0-AA00, 11 characters in length, and made up of numbers 1-9 and letters from A to Z except for S, L, O, I, B and Z.The 1st, 4th, 7th, 10th and 11th place should be a number and the rest should be alphabets.There should be a dash present between 4th and 5th place and 7th and 8th place.It accepts both uppercase and lowercase alphabets.e.g. 1EG4-TE7-MK01.",
+    "EffectiveDate" : "##Displays the Effective date of the Insurance.",
+    "ExpiryDate" : "##Displays the Expiry date of the Insurance.",
+
+}}
+    do not add any explation there. extract if the given values matched with the provided text. respond in the form of JSON.
+ """
