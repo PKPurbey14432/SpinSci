@@ -2,7 +2,7 @@ import streamlit as st
 from tempfile import NamedTemporaryFile
 from cloud_transcribe import transcribe_audio_cloud
 from local_transcribe import transcribe_audio_local, create_encounter_note, create_evulation_form
-from insurance_extraction import main_demo
+from insurance_extraction import main_demo, generate_the_icd_cpt_codes
 from wound_analysis import wound_detection_page, wound_dimension_page
 import os
 import json
@@ -270,11 +270,35 @@ def payment_ui():
         if st.button("Make Another Payment"):
             reset_payment()
 
+def icd_cpt_codes():
+    st.title("Generate the Diagnosis and Procedures")
+
+    audio_file = st.file_uploader("Upload an audio file", type=["mp3", "wav", "ogg","mp4","mkv","m4a"])
+
+
+    if audio_file is not None:
+        # Save the uploaded file temporarily
+        with NamedTemporaryFile(delete=False, suffix=audio_file.name) as temp_audio:
+            temp_audio.write(audio_file.read())
+            temp_path = temp_audio.name
+
+        st.audio(audio_file, format="audio/wav", start_time=0)
+        if st.button("Submit"):
+            transcription = transcribe_audio_cloud(temp_path)
+            os.remove(temp_path) 
+            if transcription:
+                response = generate_the_icd_cpt_codes(transcription)
+                st.subheader("Generated diagnosis and procedures:")
+                st.markdown(response)
+            else:
+                st.error("Transcription failed. Please try again.")
+            
+
 
 def main_page():
     # st.image("Logo-02.png", width=200)
     st.sidebar.title("Navigation")
-    page = st.sidebar.radio("Go to", ["Transcibe", "Payment", "Insurance Extraction","Wound Detection", "Wound Dimension Analysis"])
+    page = st.sidebar.radio("Go to", ["Transcibe", "Payment", "Insurance Extraction","Diagnosis & Procedures","Wound Detection", "Wound Dimension Analysis"])
 
     if page == "Transcibe":
         transcribe()
@@ -286,6 +310,8 @@ def main_page():
         wound_dimension_page()
     elif page == "Wound Detection":
         wound_detection_page()
+    elif page == "Diagnosis & Procedures":
+        icd_cpt_codes()
     
 
 

@@ -252,3 +252,40 @@ I have added the instruction which starts with ##info
 }}
     do not add any explation there. extract if the given values matched with the provided text. respond in the form of JSON.
  """
+
+
+icd_cpt_prompt = """You are a medical assistant tasked with recommending diagnoses, procedures, with their ICD codes and CPT codes.
+
+I will provide a provider note containing the patient-clinician conversation. Analyze the text and recommend appropriate codes and treatments based on the notes.
+
+Ensure that:
+
+The 'Diagnosis' and 'Procedueres' fields each contain more than 2 entries. and based on the problems suggest the diagnosis with icd codes and prpocedures with cpt code
+and make sure the generated codes allign with the problems and name of the diagnosi and procedures.
+the below format will have multiple entries for the diagnosis and procedures. like below format. and do not add any note in response.
+
+##OUTPUT FORMAT:
+
+### **Diagnosis**
+- **Diagnosis Name**: **"#diagnosis name#"**  
+- **ICD-10**: **"#ICD code of the diagnosis#"**  
+
+### **Procedures**
+- **Procedure Name**: **"#procedure name#"**  
+- **CPT**: **"#CPT code of the procedure#"**  
+
+respond in the form of Markdown.
+"""
+
+
+# ** Diagnosis** 
+
+#     **Diagnosis Name**: **"#diagnosis name#"**
+
+#     **ICD-10**: **"#icd codes of the diagnosis#"**
+
+# ** Procedures**
+
+#     **Procedures Name**: **"#procedures name#"**
+
+#     **CPT**: **"#cpt codes of the diagnosis#"**

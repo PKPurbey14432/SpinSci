@@ -3,7 +3,7 @@ import boto3
 import os
 import json
 from dotenv import load_dotenv
-from utils import prompt, prompt1
+from utils import prompt, prompt1, icd_cpt_prompt
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import JsonOutputParser, StrOutputParser
 from langchain_groq import ChatGroq
@@ -90,5 +90,21 @@ def main_demo():
             st.write(info)
 
 
-# if __name__ == "__main__":
-#     main()
+
+def generate_the_icd_cpt_codes(text):
+    _prompt = ChatPromptTemplate.from_messages(
+        [
+            (
+                "system",icd_cpt_prompt,
+            ),
+            ("human", "{input}"),
+        ]
+    )
+    chain = _prompt | llm | StrOutputParser()
+    response = chain.invoke(
+        {
+            "input": text,
+        }
+    )
+
+    return response
