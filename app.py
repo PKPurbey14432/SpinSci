@@ -1,9 +1,10 @@
 import streamlit as st
 from tempfile import NamedTemporaryFile
 from cloud_transcribe import transcribe_audio_cloud
-from local_transcribe import transcribe_audio_local, create_encounter_note, create_evulation_form
+from local_transcribe import transcribe_audio_local, create_encounter_note, create_evulation_form, create_soap_note, push_encountet_to_emr
 from insurance_extraction import main_demo, generate_the_icd_cpt_codes
 from wound_analysis import wound_detection_page, wound_dimension_page
+from push_note_to_emr import create_payload
 import os
 import json
 
@@ -45,6 +46,8 @@ def transcribe():
             st.subheader("Evaluation Form")
             eval_form = create_evulation_form(transcription)
             st.write(eval_form)
+
+
 
 # Load saved cards from a file (simulated)
 def load_saved_cards():
@@ -188,6 +191,105 @@ if "payment_success" not in st.session_state:
 #             reset_payment()
 
 
+# def transcribe_and_generate_soap():
+#     st.title("Audio Transcription and Push Encounter to EMR")
+#     if "transcription" not in st.session_state:
+#         st.session_state.transcription = ""
+#     if "soap_notes" not in st.session_state:
+#         st.session_state.soap_notes = ""
+
+#     audio_file = st.file_uploader("Upload an audio file", type=["mp3", "wav", "ogg","mp4","mkv","m4a"])
+
+#     transcribe_option = st.radio("Select transcription method:", ("Local Transcribe", "Cloud Transcribe"))
+
+#     if audio_file is not None:
+#         # Save the uploaded file temporarily
+#         with NamedTemporaryFile(delete=False, suffix=audio_file.name) as temp_audio:
+#             temp_audio.write(audio_file.read())
+#             temp_path = temp_audio.name
+
+#         st.audio(audio_file, format="audio/wav", start_time=0)
+#         if st.button("Transcribe Audio"):
+#             if transcribe_option == "Local Transcribe":
+#                 st.session_state.transcription = transcribe_audio_local(temp_path)
+#             else:
+#                 st.session_state.transcription = transcribe_audio_cloud(temp_path)
+
+#             os.remove(temp_path) 
+
+#             # Display transcription
+#             st.markdown("<hr style='border:2px solid #FF6347;'>", unsafe_allow_html=True)
+#             st.subheader("Transcribed Text")
+#             st.write(st.session_state.transcription)
+#             st.markdown("<hr style='border:2px solid #FF6347;'>", unsafe_allow_html=True)
+
+#             # Generate Encounter Form
+#             st.subheader("SOAP NOTE")
+#             st.session_state.soap_notes = create_soap_note(st.session_state.transcription)
+#             st.write(st.session_state.soap_notes)
+#             st.markdown("<hr style='border:2px solid #FF6347;'>", unsafe_allow_html=True)
+#             patient_id = st.text_input("Enter Patient ID:")
+            
+#             if st.button("Submit SOAP Note to EMR"):
+#                 if patient_id:
+#                     response = create_payload(patient_id, st.session_state.soap_notes)
+#                     st.success(response)
+#                 else:
+#                     st.error("Please enter a valid Patient ID.")
+
+
+def transcribe_and_generate_soap():
+    st.title("Audio Transcription and Push Encounter to EMR")
+
+    if "transcription" not in st.session_state:
+        st.session_state.transcription = ""
+    if "soap_notes" not in st.session_state:
+        st.session_state.soap_notes = ""
+
+    audio_file = st.file_uploader("Upload an audio file", type=["mp3", "wav", "ogg", "mp4", "mkv", "m4a"])
+
+    transcribe_option = st.radio("Select transcription method:", ("Local Transcribe", "Cloud Transcribe"))
+    
+    if audio_file is not None:
+        with NamedTemporaryFile(delete=False, suffix=audio_file.name) as temp_audio:
+            temp_audio.write(audio_file.read())
+            temp_path = temp_audio.name
+
+        st.audio(audio_file, format="audio/wav", start_time=0)
+        
+        if st.button("Transcribe Audio"):
+            if transcribe_option == "Local Transcribe":
+                st.session_state.transcription = transcribe_audio_local(temp_path)
+            else:
+                st.session_state.transcription = transcribe_audio_cloud(temp_path)
+            
+            os.remove(temp_path) 
+
+            st.session_state.soap_notes = create_soap_note(st.session_state.transcription)
+    
+    if st.session_state.transcription:
+        st.markdown("<hr style='border:2px solid #FF6347;'>", unsafe_allow_html=True)
+        st.subheader("Transcribed Text")
+        st.write(st.session_state.transcription)
+        st.markdown("<hr style='border:2px solid #FF6347;'>", unsafe_allow_html=True)
+
+    if st.session_state.soap_notes:
+        st.subheader("SOAP NOTE")
+        st.write(st.session_state.soap_notes)
+        st.markdown("<hr style='border:2px solid #FF6347;'>", unsafe_allow_html=True)
+
+        patient_id = st.text_input("Enter Patient ID:")
+        
+        if st.button("Push SOAP Note to EMR"):
+            if patient_id:
+                response = create_payload(patient_id, st.session_state.soap_notes)
+                if response == 201:
+                    st.success("SOAP Note submitted successfully!")
+                else:
+                    st.error("Failed to submit SOAP Note. Please try again.")
+            else:
+                st.error("Please enter a valid Patient ID.")
+
 def payment_ui():
     # UI Header
     st.title("Payment")
@@ -298,12 +400,14 @@ def icd_cpt_codes():
 def main_page():
     # st.image("Logo-02.png", width=200)
     st.sidebar.title("Navigation")
-    page = st.sidebar.radio("Go to", ["Transcibe", "Payment", "Insurance Extraction","Diagnosis & Procedures","Wound Detection", "Wound Dimension Analysis"])
+    page = st.sidebar.radio("Go to", ["Transcibe","transcribe and Generate Soap Note", "Payment", "Insurance Extraction","Diagnosis & Procedures","Wound Detection", "Wound Dimension Analysis"])
 
     if page == "Transcibe":
         transcribe()
     elif page == "Payment":
         payment_ui()
+    elif page == "transcribe and Generate Soap Note":
+        transcribe_and_generate_soap()
     elif page == "Insurance Extraction":
         main_demo()
     elif page == "Wound Dimension Analysis":

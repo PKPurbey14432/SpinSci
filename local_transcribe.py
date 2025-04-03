@@ -4,7 +4,7 @@ from groq import Groq
 from dotenv import load_dotenv
 from langchain_core.output_parsers import JsonOutputParser, StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
-from utils import encounter_prompt, evaluation_prompt
+from utils import encounter_prompt, evaluation_prompt, soap_prompt
 
 load_dotenv()
 
@@ -54,6 +54,18 @@ def create_encounter_note(text):
     response = chain.invoke(text)
     return response
 
+def create_soap_note(text):
+    prompt = ChatPromptTemplate.from_messages(
+        [
+            ("system", soap_prompt),  # System instruction
+            ("human",  text),  # Human input as a mapping
+        ]
+    )
+    chain = prompt | llm | JsonOutputParser()
+
+    response = chain.invoke({"text": text})
+    return response
+
 
 def create_evulation_form(text):
     prompt = ChatPromptTemplate.from_messages(
@@ -69,3 +81,7 @@ def create_evulation_form(text):
 
     response = chain.invoke(text)
     return response
+
+
+def push_encountet_to_emr():
+    pass

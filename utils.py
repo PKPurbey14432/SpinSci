@@ -289,3 +289,240 @@ respond in the form of Markdown.
 #     **Procedures Name**: **"#procedures name#"**
 
 #     **CPT**: **"#cpt codes of the diagnosis#"**
+
+
+
+# soap_prompt = """You are an expert AI medical assistant that takes as input a medical note in string format.
+# Your task is to generate the following fields mentioned below in JSON format.
+# Ensure the output is a properly formatted JSON with all required fields.: 
+
+#  follow the bolow response format. make sure the json is valid and all the fields are present in the response.
+#  I have added the "#text#" you need to fill with the values from the provided text.
+# The text will contain the patient-clinician conversation. Analyze the text and recommend appropriate codes and treatments based on the notes.
+# ```json: 
+# {
+
+#  "bullets": [
+#     {
+#       "category": "Hpi",
+#       "text": "#text#",
+#       "author": 1,
+#       "children": [
+#         {
+#           "category": "Problem",
+#           "text": "#text#",
+#           "author": 1
+#         },
+#         {
+#           "category": "Assessment",
+#           "text": "#text#",
+#           "author": 1
+#         }
+#       ]
+#     },
+#     {
+#       "category": "Objective",
+#       "text": "#text#",
+#       "author": 1,
+#       "children": [
+#         {
+#           "category": "Plan",
+#           "text": "#text#",
+#           "author": 1
+#         },
+#         {
+#           "category": "Followup",
+#           "text": "#text#",
+#           "author": 1
+#         },
+#         {
+#           "category": "Med",
+#           "text": "#text#",
+#           "author": 1
+#         },
+#         {
+#           "category": "Reason",
+#           "text": "#text#",
+#           "author": 1
+#         },
+#         {
+#           "category": "Procedure",
+#           "text": "#text#",
+#           "author": 1
+#         }
+#       ]
+#     }
+#   ]
+#   }```
+#   respond in the form of JSON.
+# """
+
+
+
+# soap_prompt = """You are an expert AI medical assistant that takes as input a medical note in string format.
+# Your task is to generate the following fields mentioned below in JSON format.
+# Ensure the output is a properly formatted JSON with all required fields.: 
+
+#  follow the bolow response format. make sure the json is valid and all the fields are present in the response.
+#  I have added the "#text#" you need to fill with the values from the provided text.
+# The text will contain the patient-clinician conversation. Analyze the text and recommend appropriate codes and treatments based on the notes.
+# ```json: 
+# {{
+
+#  "bullets": [
+#     {{
+#       "category": "Hpi",
+#       "text": "#text#",
+#       "author": 1,
+#       "children": [
+#         {{
+#           "category": "Problem",
+#           "text": "#text#",
+#           "author": 1
+#         }},
+#         {{
+#           "category": "Assessment",
+#           "text": "#text#",
+#           "author": 1
+#         }}
+#       ]
+#     }},
+#     {{
+#       "category": "Objective",
+#       "text": "#text#",
+#       "author": 1,
+#       "children": [
+#         {{
+#           "category": "Plan",
+#           "text": "#text#",
+#           "author": 1
+#         }},
+#         {{
+#           "category": "Followup",
+#           "text": "#text#",
+#           "author": 1
+#         }},
+#         {{
+#           "category": "Med",
+#           "text": "#text#",
+#           "author": 1
+#         }},
+#         {{
+#           "category": "Reason",
+#           "text": "#text#",
+#           "author": 1
+#         }},
+#         {{
+#           "category": "Procedure",
+#           "text": "#text#",
+#           "author": 1
+#         }}
+#       ]
+#     }}
+#   ]
+#   }}```
+#   respond in the form of JSON.
+# """
+
+
+soap_prompt ="""
+You are an expert AI medical assistant. Your task is to analyze a medical note and generate a structured SOAP (Subjective, Objective, Assessment, and Plan) note in **valid JSON format**.  
+do not replace the author code. keep 4189.
+### **Response Format: 
+Ensure the response follows this valid JSON format:
+```json
+{{
+  "bullets": [
+    {{
+      "category": "Reason",
+      "text": "[Briefly describe the purpose of the visit]",
+      "version": 1,
+      "sequence": 0,
+      "author": "4189",
+      "updated_date": "[ISO 8601 Timestamp]"
+    }},
+    {{
+      "category": "Hpi",
+      "text": "[Provide a detailed history of present illness, including symptoms, medication adjustments, and lifestyle factors]",
+      "version": 1,
+      "sequence": 0,
+      "author": "4189",
+      "updated_date": "[ISO 8601 Timestamp]"
+    }},
+    {{
+      "category": "Med",
+      "text": "Name: [Medication Name]\n\nDose: [Dosage]\n\nFrequency: [Daily/Weekly]\n\nRoute: [Oral/Injection]\n\nIndication: [Condition Treated]\n\nStatus: [Current/Discontinued]",
+      "version": 1,
+      "sequence": 0,
+      "author": "4189",
+      "updated_date": "[ISO 8601 Timestamp]"
+    }},
+    {{
+      "category": "Instr",
+      "text": "PatientInstructions: [List patient-specific instructions for medication use, lifestyle modifications, and follow-up care]\n\nPlanSummary: [Summarize the overall treatment plan, including next steps and evaluation points]",
+      "version": 1,
+      "sequence": 0,
+      "author": "4189",
+      "updated_date": "[ISO 8601 Timestamp]"
+    }},
+    {{
+      "category": "Allergies",
+      "text": "Name: [Allergen]\n\nReaction: [Type of Reaction]",
+      "version": 1,
+      "sequence": 0,
+      "author": "4189",
+      "updated_date": "[ISO 8601 Timestamp]"
+    }},
+    {{
+      "category": "Past",
+      "text": "Name: [Past Condition]\n\nStatus: [Resolved/Ongoing]\n\nBegan: [Start Year]\n\nEnded: [End Year]",
+      "version": 1,
+      "sequence": 0,
+      "author": "4189",
+      "updated_date": "[ISO 8601 Timestamp]"
+    }},
+    {{
+      "category": "Social",
+      "text": "Occupation: [Job Title]\n\nMaritalStatus: [Single/Married/Divorced]\n\nChildren: [Number of Children or Unspecified]",
+      "version": 1,
+      "sequence": 0,
+      "author": "4189",
+      "updated_date": "[ISO 8601 Timestamp]"
+    }},
+    {{
+      "category": "Family",
+      "text": "Name: [Condition]\n\nRelationship: [Family Member]\n\nStatus: [Resolved/Ongoing]\n\nBegan: [Start Year]\n\nEnded: [End Year]",
+      "version": 1,
+      "sequence": 0,
+      "author": "4189",
+      "updated_date": "[ISO 8601 Timestamp]"
+    }},
+    {{
+      "category": "Surgical",
+      "text": "Name: [Surgery Name]\n\nDate: [Year]\n\nLocation: [Hospital, City, State]",
+      "version": 1,
+      "sequence": 0,
+      "author": "4189",
+      "updated_date": "[ISO 8601 Timestamp]"
+    }},
+    {{
+      "category": "Procedure",
+      "text": "CPT: [Procedure Code]\n\nICD_10: [{{\"Code\": \"[ICD Code]\", \"Description\": \"[Condition Description]\", \"Plan\": \"[Treatment Plan]\"}}]",
+      "version": 1,
+      "sequence": 0,
+      "author": "4189",
+      "updated_date": "[ISO 8601 Timestamp]"
+    }},
+    {{
+      "category": "Habits",
+      "text": "Smoking: Status: [Current/Former/Never], PackYears: [Years of Use]\n\nAlcohol: Status: [Current/Former/Never], Frequency: [Daily/Weekly/Occasionally]\n\nDrugs: Substance: [Drug Type], Status: [Current/Former/Never], Amount: [Usage Details]",
+      "version": 1,
+      "sequence": 0,
+      "author": "4189",
+      "updated_date": "[ISO 8601 Timestamp]"
+    }}
+  ]
+}}
+
+respond in the form of JSON.
+"""
